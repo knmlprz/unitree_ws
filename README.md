@@ -1,115 +1,84 @@
-# unitree_ws
 
-### install ros2 humble and follow instructions
-- [ros2_humble_installation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
+## Links
+- [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco)
+- [unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python)
+- [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2)
 
+# Dependencies
+- ROS2 humble
+
+# setup ros2
 ```bash
 echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
 echo "export ROS_DOMAIN_ID=1" >> ~/.bashrc
-```
-
-go to: 
-- [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco)
-
-### simulation and unitree_sdk2_python test
-```bash
-cd ~
-sudo apt install python3-pip
-git clone https://github.com/unitreerobotics/unitree_sdk2_python.git
-cd unitree_sdk2_python
-sudo pip3 install -e .
-
-pip3 install mujoco
-
-pip3 install pygame
-
-cd ~
-git clone https://github.com/unitreerobotics/unitree_mujoco.git
-cd unitree_mujoco
-cd ./simulate_python
-python3 ./unitree_mujoco.py
-
-```
-
-### simulation moving test
-change config.py
-```bash
-python3 ~/unitree_mujoco/simulate_python/config.py
-
-# set in this file: USE_JOYSTICK = 0
-```
-
-```bash
-cd ~/unitree_mujoco/example/python
-python3 ./stand_go2.py
-```
-
-### unitree_ros2 test
-
-go to: 
-[unitree_ros2](https://github.com/unitreerobotics/unitree_ros2)
-
-```bash
-cd ~
-git clone https://github.com/unitreerobotics/unitree_ros2
 
 sudo apt install ros-humble-rmw-cyclonedds-cpp
 sudo apt install ros-humble-rosidl-generator-dds-idl
 sudo apt install libyaml-cpp-dev
+```
 
-cd ~/unitree_ros2
+# prepare simulation
+```bash
+
+#unitree_sdk2_python installation
+cd ~
+sudo apt install python3-pip
+git clone https://github.com/unitreerobotics/unitree_sdk2_python.git
+cd unitree_sdk2_python
+pip3 install -e .
+pip3 install mujoco
+pip3 install pygame
+
+#Change the lines depending on your network interface in file:
+#~/unitree_ws/setup_local.sh --> ...<NetworkInterface name="wlp4s0"...
+
+#run simulation
+python3 ~/unitree_ws/scripts/simulate_python/unitree_mujoco.py
+
+#test in next terminal
+python3 ~/unitree_ws/scripts/simulate_python/test/test_unitree_sdk2.py 
+
+```
+
+# test simulation with ros2
+```bash
 colcon build
-```
+#
+#
+#
+#run simulation
+source ~/unitree_ws/setup_local.sh
+python3 ~/unitree_ws/scripts/simulate_python/unitree_mujoco.py
+#
+#
+#
+#and in next terminals run:
+#
+#
+#visualize data
+source ~/unitree_ws/setup_local.sh
+rqt
 
-### setup.sh configuration
-```bash
-sudo gedit ~/unitree_ros2/setup_local.sh
-```
+#test pure dds hello_world with ros2
+source ~/unitree_ws/setup_local.sh
+python3 ~/unitree_ws/scripts/simulate_python/test/hello_world.py 
 
-```bash
-#!/bin/bash
-echo "Setup unitree ros2 simulation environment"
-source /opt/ros/humble/setup.bash
-#source $HOME/unitree_ros2/cyclonedds_ws/install/setup.bash
-export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-export CYCLONEDDS_URI='<CycloneDDS><Domain><General><Interfaces>
-                            <NetworkInterface name="lo" priority="default" multicast="default" />
-                        </Interfaces></General></Domain></CycloneDDS>'
-```
+#test moving all motors (but be careful! test only for simulation (when robot is on the ground))
+source ~/unitree_ws/setup_local.sh
+ros2 run unitree_bringup g1_test.py
 
-# running ros2 moving test
+#test read data
+source ~/unitree_ws/setup_local.sh
+ros2 run unitree_ros2_example read_low_state_hg
 
-```bash
-cd ~/unitree_mujoco/simulate_python
-source ~/unitree_ros2/setup_local.sh # use "lo" as the network interface
-python3 ./unitree_mujoco.py
+#test move 
+source ~/unitree_ws/setup_local.sh
+ros2 run unitree_ros2_example g1_ankle_swing_example 
 
-```
+source ~/unitree_ws/setup_local.sh
+ros2 run unitree_ros2_example g1_low_level_example 
 
-```bash
-source ~/unitree_ros2/setup_local.sh 
-ros2 topic list
-
-cd ~/unitree_ros2
-
-source install/setup.bash
-./install/unitree_ros2_example/bin/read_low_state_hg 
-
-```
-
-change config.py
-```bash
-python3 ~/unitree_mujoco/simulate_python/config.py
-
-# set in this file: ROBOT = "g1"
-# and             : ROBOT_SCENE = "../unitree_robots/" + ROBOT + "/scene_29dof.xml"
-```
-
-```bash
-cd ~/unitree_ros2
-source ~/unitree_ros2/setup_local.sh 
-source install/setup.bash
-./install/unitree_ros2_example/bin/g1_ankle_swing_example 
+source ~/unitree_ws/setup_local.sh
+ros2 run unitree_ros2_example g1_dual_arm_example   ~/unitree_ws/src/unitree_ros2_example/src/g1/lowlevel/behavior_lib/   motion2 #or "motion" but be careful! default version is too fast
 
 ```
-
